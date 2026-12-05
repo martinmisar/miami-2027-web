@@ -226,6 +226,7 @@ function agentBrief() {
     lines.push('');
   });
   for(const stop of stops.filter(s=>s[2]>plan.nights && plan.notes[s[0]])) lines.push('Mimo zvolenou délku · '+stop[3]+': '+plan.notes[stop[0]],'');
+  if(typeof savedVariantBrief==='function' && savedVariantBrief()) lines.push('## Zvažované varianty','',savedVariantBrief(),'');
   return lines.join('\n');
 }
 $('brief').onclick=()=>{

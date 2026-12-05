@@ -8,11 +8,12 @@
   <link rel="stylesheet" href="style.css">
   <script defer src="plan.js"></script>
   <script defer src="notebook.js"></script>
+  <script defer src="varianty.js"></script>
 </head>
 <body>
 <header class="wrap top">
   <a class="brand" href="#uvod"><span class="sun" aria-hidden="true">☀</span> Cestovní deník</a>
-  <nav aria-label="Hlavní navigace"><a href="#itinerar">Itinerář</a><a href="#lety">Letenky</a><a href="#rozpocet">Rozpočet</a><a href="#zapisnik">Zápisník</a></nav>
+  <nav aria-label="Hlavní navigace"><a href="#itinerar">Itinerář</a><a href="#varianty">Varianty</a><a href="#lety">Letenky</a><a href="#rozpocet">Rozpočet</a><a href="#zapisnik">Zápisník</a></nav>
 </header>
 <main class="wrap" id="uvod">
   <section class="cover" aria-label="Plán cesty do Miami">
@@ -23,6 +24,26 @@
   </section>
   <dl class="facts"><div><dt>Termín na Floridě</dt><dd id="dates"></dd></div><div><dt>Délka pobytu</dt><dd id="length"></dd></div><div><dt>Trasa letu</dt><dd id="route"></dd></div><div><dt>Rozpočet skupiny</dt><dd><a href="#rozpocet" id="totalTop"></a></dd></div></dl>
   <noscript>Pro změny termínu, itineráře a rozpočtu povolte JavaScript.</noscript>
+  <section id="varianty" class="section"><p class="eyebrow">JIŽNÍ A STŘEDNÍ FLORIDA</p><h2>Kterou cestou po Floridě?</h2>
+    <p>Porovnejte pět návrhů pro tři cestující. Změnou příletu posunete noclehy a hned uvidíte, na který zápas můžete vyrazit z místa pobytu. <a href="#itinerar">Původní itinerář po dnech</a> můžete dál upravovat samostatně.</p>
+    <div class="variant-grid"><label>Varianta cesty<select id="variant"></select></label><label>Přílet na Floridu<input type="date" id="variantStart" min="2027-03-31" max="2027-04-30"></label><label>Délka pobytu<select id="variantNights"></select></label></div>
+    <article id="routePreview" class="route-preview"></article>
+    <div class="notebook-tools"><button id="pinVariant" class="primary" type="button">Přidat do mého itineráře jako možnost</button><button id="copyVariant" class="secondary" type="button">Zkopírovat návrh pro rodinu</button><a id="variantFlight" class="secondary">Porovnat letenky</a><a id="variantBook" class="secondary" href="https://miami-2027-rodinny-zapisnik.hopi-1627.chatgpt.site/">Rodinný zápisník</a></div>
+    <p class="fine" id="variantStatus" role="status"></p><textarea id="variantCopyText" hidden readonly aria-label="Text ke zkopírování"></textarea>
+    <details class="guide" open><summary>Dubnové zápasy NBA podle trasy</summary><p>Místní časy. Shoda s noclehem znamená, že daný večer trávíte v oblasti domácího týmu. U příletového dne porovnejte začátek zápasu s časem přistání.</p><div id="gameList"></div>
+    <p>Po 11. dubnu závisí další domácí zápasy na postupu. Před nákupem porovnejte cenu tří sedadel vedle sebe včetně poplatků. <a href="https://www.nba.com/heat/schedule">Miami Heat</a> · <a href="https://www.kiacenter.com/events/orlando-magic">Orlando Magic v Kia Center</a></p></details>
+    <details class="guide"><summary>Pět tras autem a tipy na nocleh</summary><label>Trasa autem<select id="driveChoice"></select></label><div id="drivePreview"></div>
+    <p>V nabídce půjčovny porovnejte cenu včetně daní, krytí škody a odpovědnosti, mýta a případného poplatku za vrácení jinde. Visitor Toll Pass se vyzvedává i vrací na letišti MCO. <a href="https://www.visitortollpass.com/">Podmínky mýtného programu</a></p></details>
+    <details class="guide"><summary>Aligátoři, vznášedla a vstup do Everglades</summary>
+    <p>Pro tři návštěvníky bez americké rezidence ve věku 16+ v jednom autě vychází podle současného ceníku jednotlivý vjezd na 335 USD (35 + 3 × 100). Celostátní roční pas pro nerezidenty stojí 250 USD. Půjčení kol, vyhlídkový vůz a plavby mají vlastní ceny. <a href="https://www.nps.gov/ever/planyourvisit/fees.htm">Oficiální ceník Everglades</a></p>
+    <ul class="wildlife"><li><strong>Shark Valley a Anhinga Trail.</strong> Vyhlídková věž na kole nebo vyhlídkovým vozem a krátká pěší lávka u Royal Palm jsou dvě samostatné zastávky. <a href="https://www.nps.gov/ever/planyourvisit/placestogo.htm">Vstupy a stezky</a></li>
+    <li><strong>Sawgrass Recreation Park.</strong> U Westonu lze vybrat denní plavbu nebo večerní Gator Nights. Provozovatel uvádí 45 USD za osobu od 13 let za noční variantu. <a href="https://www.evergladestours.com/gator-night/">Termíny a rezervace</a></li>
+    <li><strong>Coopertown.</strong> Plavba po mokřadech u Tamiami Trail se hodí při přesunu mezi Miami a západním pobřežím. <a href="https://coopertownairboats.com/">Nabídka Coopertown</a></li>
+    <li><strong>Everglades Holiday Park.</strong> Plavba a program s aligátory se dají spojit s pobytem u Fort Lauderdale. <a href="https://www.evergladesholidaypark.com/">Program parku</a></li>
+    <li><strong>Everglades Safari Park.</strong> Vznášedlo a pěší stezka na Tamiami Trail. U provozovatelů uvnitř národního parku ověřte, které federální poplatky zahrnuje vstupenka. <a href="https://www.evergladessafaripark.com/">Nabídka Safari Parku</a></li></ul></details>
+    <details class="guide"><summary>Čtyři modelové rozpočty pro tři osoby</summary><p>Částky vycházejí z dodaného dokumentu, který počítá s kurzem 22,53 Kč/USD. Vyberte hladinu pro rozpis výdajů. Vlastní nabídky můžete zadat do <a href="#rozpocet">kalkulačky cesty</a>.</p><label>Rozpočtová hladina<select id="modelChoice"></select></label><div id="modelBudget"></div></details>
+    <details class="guide"><summary>Co zařídit před cestou</summary><div id="travelChecks"></div><p>Za slunečného dubnového dne plánujte stezky na ráno. Na lodní výlety a šnorchlování si ponechte náhradní den podle větru a počasí.</p></details>
+  </section>
   <section id="zapisnik" class="section notebook">
     <div class="sectionhead"><div><p class="eyebrow">SPOLEČNÉ PLÁNOVÁNÍ</p><h2>Rodinný zápisník</h2></div>
       <a id="openFamilyBook" class="linkbtn" href="https://miami-2027-rodinny-zapisnik.hopi-1627.chatgpt.site/">Otevřít rodinný zápisník</a></div>
@@ -37,6 +58,7 @@
     <p id="bookStatus" class="fine" role="status"></p><div id="entries"></div></details>
   </section>
   <section id="itinerar" class="section"><div class="sectionhead"><div><p class="eyebrow">NA MÍSTĚ</p><h2>Itinerář po dnech</h2></div><button class="secondary" id="print" type="button">Vytisknout plán</button></div>
+  <div id="savedVariants"></div>
   <div class="planlayout"><aside class="stagebox"><h3>Etapy cesty</h3><div id="stages" aria-label="Výběr etapy"></div></aside><div id="days"></div></div></section>
   <section id="lety" class="section"><p class="eyebrow">PRAHA A JIŽNÍ FLORIDA</p><h2>Porovnání letenek</h2>
   <p>Na 2.–15. dubna 2027 evidoval srovnávač zpáteční let TAP z Prahy do Miami za <strong>11 934 Kč na osobu</strong> s jedním přestupem v každém směru. Stejnou cenu uváděl i na 21. dubna až 6. května. Před nákupem ověřte dostupnost, cenu zavazadel a návaznost na jedné letence. <a href="https://flycheapclub.com/en/from-prague/destinations/miami/">Přehled tarifů</a> · <a href="https://www.flytap.com/cs_cz/lety-z-praha-do-miami">TAP Air Portugal</a></p>
