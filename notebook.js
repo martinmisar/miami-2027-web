@@ -6,6 +6,7 @@ const github = 'https://github.com/'+notebookRepo;
 const issuesApi = 'https://api.github.com/repos/'+notebookRepo+'/issues';
 const types = {note:'Poznámka', task:'Úkol pro AI', change:'Změna programu'};
 const draftKey = 'miami-notebook-drafts-v1';
+const knownDays=new Map([...stops,...variants.flatMap(v=>variantDays(v,v.start,v.max))].map(stop=>[stop[0],stop]));
 let drafts = [];
 let shared = [];
 let loaded = false;
@@ -24,7 +25,7 @@ try {
 function validEntry(entry) {
   return entry && typeof entry.id==='string' && /^[a-zA-Z0-9-]{1,80}$/.test(entry.id) &&
     Object.hasOwn(types,entry.kind) && typeof entry.text==='string' && entry.text.trim() &&
-    (entry.day==='trip' || stops.some(stop=>stop[0]===entry.day)) &&
+    (entry.day==='trip' || knownDays.has(entry.day)) &&
     (entry.kind!=='change' || entry.day!=='trip');
 }
 function persistDrafts() {
@@ -35,8 +36,8 @@ function statusBook(message) { $('bookStatus').textContent=message; }
 function formatTarget(id) {
   if(id==='trip') return 'Celá cesta';
   const position=selectedStops().findIndex(s=>s[0]===id);
-  const title=stops.find(s=>s[0]===id)?.[3] || id;
-  return position<0 ? title+' · mimo zvolenou délku' : shortDate(at(position))+' · '+title;
+  const title=knownDays.get(id)?.[3] || id;
+  return position<0 ? title+' · mimo hlavní plán' : shortDate(at(position))+' · '+title;
 }
 function orderedEntries() {
   return [...drafts.slice().reverse(),...shared];
@@ -45,8 +46,9 @@ function programFor(day) {
   return orderedEntries().find(entry=>entry.day===day && entry.kind==='change' && entry.state!=='closed');
 }
 function applyNotebook() {
+  const current=new Map(selectedStops().map(stop=>[stop[0],stop]));
   document.querySelectorAll('.day[data-day]').forEach(row=>{
-    const stop=stops.find(s=>s[0]===row.dataset.day);
+    const stop=current.get(row.dataset.day);
     const change=programFor(stop[0]);
     const p=row.querySelector('.daybody > p');
     p.textContent=change ? change.text : stop[4].replace('{airport}',plan.airport);
@@ -58,7 +60,9 @@ function openNotebookEntry(day='trip',initial='',existing=null) {
   entryForm.elements.kind.value=existing?.kind || 'note';
   const select=entryForm.elements.day;
   select.replaceChildren(new Option('Celá cesta','trip'));
-  for(const stop of stops) select.add(new Option(formatTarget(stop[0]),stop[0]));
+  const available=activeVariant()?selectedStops():stops;
+  for(const stop of available) select.add(new Option(formatTarget(stop[0]),stop[0]));
+  if(existing && existing.day!=='trip' && !available.some(s=>s[0]===existing.day))select.add(new Option(formatTarget(existing.day),existing.day));
   select.value=existing?.day || day;
   entryForm.elements.text.value=existing?.text ?? initial;
   updateHelp();
@@ -88,7 +92,7 @@ entryForm.onsubmit=event=>{
   persistDrafts();drawNotebook();
 };
 function issueData(entry) {
-  const title='[Miami] '+types[entry.kind]+' · '+(entry.day==='trip'?'Celá cesta':stops.find(s=>s[0]===entry.day)[3]);
+  const title='[Miami] '+types[entry.kind]+' · '+(entry.day==='trip'?'Celá cesta':knownDays.get(entry.day)[3]);
   const marker='<!-- miami-v1 '+entry.id+' '+entry.kind+' '+entry.day+' -->';
   const body=marker+'\n'+entry.context+'\n\n'+entry.text;
   return {title,body};
@@ -212,7 +216,8 @@ $('disconnectBook').onclick=()=>{
 };
 function agentBrief() {
   const lines=['# Miami 2027 · podklady pro plánování','',
-    'Odlet '+plan.start+', '+nightCount(plan.nights)+', osob '+plan.people+', PRG–'+plan.airport+', jeden přestup v každém směru.',
+    (activeVariant()?'Hlavní plán: '+activeVariant().name+' · '+mainRouteLabel(activeVariant()):'PRG–'+plan.airport),
+    'Odlet '+plan.start+', '+nightCount(plan.nights)+', osob '+plan.people+', jeden přestup v každém směru.',
     'Rozpočet skupiny '+$('budgetTotal').textContent+'.','',
     '## Zápisník','', 'Soukromý zdroj a odpovědi: '+issueQuery,
     loaded?'Součástí exportu je poslední načtená verze sdílených zápisů.':'Sdílené zápisy v této kartě nebyly načteny.',''];

@@ -9,7 +9,7 @@ const defaults = {start:'2027-04-02', nights:13, people:2, airport:'MIA', notes:
 let plan = structuredClone(defaults);
 try {
   const saved = JSON.parse(localStorage.getItem(storageKey));
-  if (saved && /^2027-04-(0[1-9]|[12][0-9]|30)$/.test(saved.start) &&
+  if (saved && /^2027-(03-31|04-(0[1-9]|[12][0-9]|30))$/.test(saved.start) &&
     Number.isInteger(saved.nights) && saved.nights >= 13 && saved.nights <= 21 &&
     Number.isInteger(saved.people) && saved.people >= 1 && saved.people <= 20 &&
     ['MIA','FLL'].includes(saved.airport)) {
@@ -32,6 +32,7 @@ const iso = date => date.toISOString().slice(0,10);
 function familyNotebookUrl(day='trip') {
   const url=new URL('https://miami-2027-rodinny-zapisnik.hopi-1627.chatgpt.site/');
   url.search=new URLSearchParams({day,start:plan.start,nights:String(plan.nights)}).toString();
+  if(plan.main)url.searchParams.set('variant',plan.main.id);
   return url.href;
 }
 const fareKey = () => [plan.start,plan.nights,plan.airport].join('/');
@@ -69,7 +70,10 @@ const stops = [
   ['home',4,0,'Přílet do Prahy','Plán počítá s nočním zpátečním letem a příletem následující den. Přesné datum a čas přepište do poznámky podle letenky.','Letiště Václava Havla Praha']
 ];
 let activeStage = -1;
-const selectedStops = () => stops.filter(stop => stop[2] <= plan.nights);
+function selectedStops(){
+  const v=activeVariant();
+  return v?variantDays(v,plan.start,plan.nights):stops.filter(stop=>stop[2]<=plan.nights);
+}
 function element(tag, text, className) {
   const el = document.createElement(tag);
   if (text !== undefined) el.textContent = text;
@@ -83,9 +87,11 @@ function link(text, href, className) {
 }
 function renderDays() {
   const entries = selectedStops();
+  const v=activeVariant();
+  const stageNames=v?[...v.blocks.map(block=>block[1]),'Návrat']:stages;
   const filters = $('stages');
   filters.replaceChildren();
-  ['Celý itinerář',...stages].forEach((label,i)=>{
+  ['Celý itinerář',...stageNames].forEach((label,i)=>{
     const stage = i-1;
     const dates = entries.map((s,day)=>s[1]===stage ? day+1 : 0).filter(Boolean);
     const button = element('button',label);
@@ -106,13 +112,13 @@ function renderDays() {
     const chip = element('span',undefined,'datechip');
     chip.append(element('b',String(date.getUTCDate())),date.toLocaleDateString('cs-CZ',{month:'short',timeZone:'UTC'}));
     const head = element('span',undefined,'daytitle');
-    head.append(element('small','Den '+(i+1)+' · '+stages[stage]),title);
+    head.append(element('small','Den '+(i+1)+' · '+stageNames[stage]),title);
     summary.append(chip,head);
     const body = element('div',undefined,'daybody');
     body.append(element('p',description.replace('{airport}',plan.airport)));
     const location = place || (plan.airport==='MIA'?'Miami International Airport':'Fort Lauderdale Hollywood International Airport');
     body.append(link('Otevřít v mapě','https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(location)));
-    if (stage===1) body.append(' · ',link('Informace národního parku','https://www.nps.gov/ever/planyourvisit/placestogo.htm'));
+    if ((!v && stage===1) || place==='Shark Valley Visitor Center') body.append(' · ',link('Informace národního parku','https://www.nps.gov/ever/planyourvisit/placestogo.htm'));
     if (id==='north'||id==='deco') body.append(' · ',link('Bezplatný trolley','https://www.miamibeachfl.gov/city-hall/transportation/trolley/'));
     const label = element('label','Moje poznámka v tomto zařízení');
     const note = element('textarea');
@@ -139,7 +145,7 @@ const costFields = [
 ];
 function renderTotal() {
   const c = plan.costs;
-  const total = plan.people*(flightCost()+c.food*(plan.nights+1)+c.activities)+c.room*plan.nights+c.transit+c.other;
+  const total = activeVariant()?mainAmounts().reduce((a,b)=>a+b,0):plan.people*(flightCost()+c.food*(plan.nights+1)+c.activities)+c.room*plan.nights+c.transit+c.other;
   $('totalTop').textContent = $('budgetTotal').textContent = money(total);
   $('perPerson').textContent = money(total/plan.people)+' na osobu';
   $('budgetBasis').textContent = 'Počet osob: '+plan.people+' · '+nightCount(plan.nights)+' · '+(plan.nights+1)+' dní stravování.';
@@ -147,6 +153,25 @@ function renderTotal() {
 function renderCosts() {
   const costs = $('costs');
   costs.replaceChildren();
+  if(activeVariant()){
+    $('budgetHelp').textContent='Částky za všechny tři cestující vycházejí z modelu „'+budgets[plan.main.model][0]+'“. Auto, provoz a noclehy se přepočítávají podle počtu nocí, jídlo podle dnů na Floridě. Každou částku můžete upravit.';
+    const amounts=mainAmounts();
+    budgetLabels.forEach((title,i)=>{
+      const row=element('label',undefined,'costrow');
+      const input=element('input');input.type='number';input.min='0';input.max='10000000';input.step='1';input.required=true;
+      input.value=amounts[i];
+      input.oninput=()=>{
+        if(!input.validity.valid)return;
+        plan.variantPrices??={};
+        const overrides=plan.variantPrices[mainPriceKey()]??={};
+        overrides[i]=input.valueAsNumber;save();renderTotal();renderSaved();
+      };
+      input.onblur=()=>{if(!input.validity.valid)input.value=mainAmounts()[i];};
+      row.append(element('span',title+' za skupinu (Kč)'),input);costs.append(row);
+    });
+    renderTotal();return;
+  }
+  $('budgetHelp').textContent='Částky si můžete přepsat podle nabídek včetně daní a poplatků. Ubytování a doprava se dělí mezi cestující.';
   costFields.forEach(([key,title,unit])=>{
     const row = element('label',undefined,'costrow');
     const label = element('span',title+' (Kč)');
@@ -167,14 +192,27 @@ function renderCosts() {
   renderTotal();
 }
 function render() {
+  const v=activeVariant();
+  const summary=$('mainPlanSummary');
+  summary.replaceChildren();
+  if(v){
+    const restore=element('button','Vrátit původní plán','secondary');restore.onclick=restoreTrip;
+    summary.append(element('h3',v.name),element('p','Hlavní plán · 3 osoby · '+nightCount(plan.nights)+' · '+mainRouteLabel(v)),link('Rozpočet pro tři','#rozpocet'),document.createTextNode(' '),restore);
+  }
   $('openFamilyBook').href=familyNotebookUrl();
   const range = shortDate(at(0))+' – '+shortDate(at(plan.nights))+' 2027';
   $('dates').textContent=range;
   $('length').textContent=nightCount(plan.nights);
-  $('route').textContent='PRG → '+plan.airport;
+  $('route').textContent=v?mainRouteLabel(v):'PRG → '+plan.airport;
   $('flightDates').textContent='Odlet z Prahy '+shortDate(at(0))+' · Odlet z Floridy '+shortDate(at(plan.nights))+' · Předpokládaný přílet do Prahy '+shortDate(at(plan.nights+1));
   const airports=$('airports');
   airports.replaceChildren();
+  if(v){
+    const card=element('article',undefined,'airport');
+    card.append(element('h3',mainRouteLabel(v)),element('p','Letenky pro tři osoby na termín hlavního plánu. U obou směrů ověřte jeden přestup a cenu zavazadel.'),
+      link('Vyhledat lety pro hlavní plán',flightLink(v.arrival,v.departure,plan.start,plan.nights,plan.people),'linkbtn'));
+    airports.append(card);
+  }
   for(const [code,name,desc] of [
     ['MIA','Miami International','První volba pro pobyt v Miami Beach. K ceně zpáteční letenky přičtěte zavazadla a cestu mezi letištěm a ubytováním.'],
     ['FLL','Fort Lauderdale','Porovnejte úsporu na letence s cenou a časem transferu do Miami Beach v obou směrech. Pro zvolený termín ověřte spojení s jediným přestupem.']
@@ -190,6 +228,10 @@ function render() {
 }
 const form=$('tripForm');
 $('edit').onclick=()=>{
+  const v=activeVariant();
+  form.elements.nights.min=v?.min??13;form.elements.nights.max=v?.max??21;
+  form.elements.people.disabled=!!v;form.elements.airport.disabled=!!v;
+  $('airportLabel').textContent=v?'Přílet na Floridu · odlet z '+v.departure:'Přílet a odlet na Floridě';
   for(const key of ['start','nights','people','airport']) form.elements[key].value=plan[key];
   $('settings').showModal();
 };
@@ -200,7 +242,7 @@ form.onsubmit=event=>{
   plan.nights=form.elements.nights.valueAsNumber;
   plan.people=form.elements.people.valueAsNumber;
   plan.airport=form.elements.airport.value;
-  save();activeStage=-1;render();$('settings').close();
+  save();activeStage=-1;render();renderSaved();$('settings').close();
 };
 let previousPrintStage;
 let previousOpen;
@@ -216,5 +258,4 @@ window.addEventListener('afterprint',()=>{
   document.querySelectorAll('.day').forEach((row,i)=>row.open=previousOpen[i]);
 });
 $('print').onclick=()=>window.print();
-render();
 

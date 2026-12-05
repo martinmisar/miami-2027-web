@@ -6,9 +6,10 @@
   <meta name="theme-color" content="#163e39">
   <title>Miami • Plán cesty 2027</title>
   <link rel="stylesheet" href="style.css">
+  <script defer src="family-notebook/route-data.js"></script>
   <script defer src="plan.js"></script>
-  <script defer src="notebook.js"></script>
   <script defer src="varianty.js"></script>
+  <script defer src="notebook.js"></script>
 </head>
 <body>
 <header class="wrap top">
@@ -25,10 +26,11 @@
   <dl class="facts"><div><dt>Termín na Floridě</dt><dd id="dates"></dd></div><div><dt>Délka pobytu</dt><dd id="length"></dd></div><div><dt>Trasa letu</dt><dd id="route"></dd></div><div><dt>Rozpočet skupiny</dt><dd><a href="#rozpocet" id="totalTop"></a></dd></div></dl>
   <noscript>Pro změny termínu, itineráře a rozpočtu povolte JavaScript.</noscript>
   <section id="varianty" class="section"><p class="eyebrow">JIŽNÍ A STŘEDNÍ FLORIDA</p><h2>Kterou cestou po Floridě?</h2>
-    <p>Porovnejte pět návrhů pro tři cestující. Změnou příletu posunete noclehy a hned uvidíte, na který zápas můžete vyrazit z místa pobytu. <a href="#itinerar">Původní itinerář po dnech</a> můžete dál upravovat samostatně.</p>
+    <p>Porovnejte pět návrhů pro tři cestující. Změnou příletu posunete noclehy a hned uvidíte, na který zápas můžete vyrazit z místa pobytu. Tlačítkem <strong>Použít jako hlavní plán</strong> nastavíte denní program a rozpočet pro tři osoby na tomto zařízení.</p>
     <div class="variant-grid"><label>Varianta cesty<select id="variant"></select></label><label>Přílet na Floridu<input type="date" id="variantStart" min="2027-03-31" max="2027-04-30"></label><label>Délka pobytu<select id="variantNights"></select></label></div>
     <article id="routePreview" class="route-preview"></article>
-    <div class="notebook-tools"><button id="pinVariant" class="primary" type="button">Přidat do mého itineráře jako možnost</button><button id="copyVariant" class="secondary" type="button">Zkopírovat návrh pro rodinu</button><a id="variantFlight" class="secondary">Porovnat letenky</a><a id="variantBook" class="secondary" href="https://miami-2027-rodinny-zapisnik.hopi-1627.chatgpt.site/">Rodinný zápisník</a></div>
+    <p id="mainEstimate"></p>
+    <div class="notebook-tools"><button id="useVariant" class="primary" type="button">Použít jako hlavní plán</button><button id="pinVariant" class="secondary" type="button">Přidat do mého itineráře jako možnost</button><button id="copyVariant" class="secondary" type="button">Zkopírovat návrh pro rodinu</button><a id="variantFlight" class="secondary">Porovnat letenky</a><a id="variantBook" class="secondary" href="https://miami-2027-rodinny-zapisnik.hopi-1627.chatgpt.site/">Rodinný zápisník</a></div>
     <p class="fine" id="variantStatus" role="status"></p><textarea id="variantCopyText" hidden readonly aria-label="Text ke zkopírování"></textarea>
     <details class="guide" open><summary>Dubnové zápasy NBA podle trasy</summary><p>Místní časy. Shoda s noclehem znamená, že daný večer trávíte v oblasti domácího týmu. U příletového dne porovnejte začátek zápasu s časem přistání.</p><div id="gameList"></div>
     <p>Po 11. dubnu závisí další domácí zápasy na postupu. Před nákupem porovnejte cenu tří sedadel vedle sebe včetně poplatků. <a href="https://www.nba.com/heat/schedule">Miami Heat</a> · <a href="https://www.kiacenter.com/events/orlando-magic">Orlando Magic v Kia Center</a></p></details>
@@ -58,22 +60,22 @@
     <p id="bookStatus" class="fine" role="status"></p><div id="entries"></div></details>
   </section>
   <section id="itinerar" class="section"><div class="sectionhead"><div><p class="eyebrow">NA MÍSTĚ</p><h2>Itinerář po dnech</h2></div><button class="secondary" id="print" type="button">Vytisknout plán</button></div>
-  <div id="savedVariants"></div>
+  <div id="mainPlanSummary"></div><div id="savedVariants"></div>
   <div class="planlayout"><aside class="stagebox"><h3>Etapy cesty</h3><div id="stages" aria-label="Výběr etapy"></div></aside><div id="days"></div></div></section>
   <section id="lety" class="section"><p class="eyebrow">PRAHA A JIŽNÍ FLORIDA</p><h2>Porovnání letenek</h2>
   <p>Na 2.–15. dubna 2027 evidoval srovnávač zpáteční let TAP z Prahy do Miami za <strong>11 934 Kč na osobu</strong> s jedním přestupem v každém směru. Stejnou cenu uváděl i na 21. dubna až 6. května. Před nákupem ověřte dostupnost, cenu zavazadel a návaznost na jedné letence. <a href="https://flycheapclub.com/en/from-prague/destinations/miami/">Přehled tarifů</a> · <a href="https://www.flytap.com/cs_cz/lety-z-praha-do-miami">TAP Air Portugal</a></p>
   <p id="flightDates" class="flightdate"></p><div id="airports" class="cards"></div>
   <p class="fine">Odkazy otevřou vyhledávání na zvolený termín. U výsledku ověřte právě jeden přestup v obou směrech. Letiště pro itinerář změníte přes „Upravit cestu“.</p></section>
   <section id="rozpocet" class="section"><p class="eyebrow">V ČESKÝCH KORUNÁCH</p><h2>Rozpočet cesty</h2>
-  <p>Částky si můžete přepsat podle nabídek včetně daní a poplatků. Ubytování a doprava se dělí mezi cestující.</p>
+  <p id="budgetHelp">Částky si můžete přepsat podle nabídek včetně daní a poplatků. Ubytování a doprava se dělí mezi cestující.</p>
   <div class="budgetlayout"><div id="costs"></div><div class="receipt"><p class="eyebrow">ODHAD ZA SKUPINU</p><strong id="budgetTotal"></strong><p id="perPerson"></p><hr><p id="budgetBasis"></p><p class="fine">Do ostatních výdajů zahrňte třeba pojištění, vstupní formality a rezervu.</p></div></div></section>
 </main>
 <footer class="wrap"><span id="saveStatus" role="status">Změny se ukládají do tohoto prohlížeče.</span><a href="https://unsplash.com/photos/BSuxhoFVRPQ">Fotografie · Luise and Nic / Unsplash</a></footer>
 <dialog id="settings"><form id="tripForm"><p class="eyebrow">PLÁN CESTY</p><h2>Upravit cestu</h2>
-  <label>Odlet z Prahy<input name="start" type="date" min="2027-04-01" max="2027-04-30" required></label>
+  <label>Odlet z Prahy<input name="start" type="date" min="2027-03-31" max="2027-04-30" required></label>
   <label>Noci na Floridě<input name="nights" type="number" min="13" max="21" step="1" required></label>
   <label>Počet cestujících<input name="people" type="number" min="1" max="20" required></label>
-  <label>Přílet a odlet na Floridě<select name="airport"><option value="MIA">Miami International (MIA)</option><option value="FLL">Fort Lauderdale (FLL)</option></select></label>
+  <label><span id="airportLabel">Přílet a odlet na Floridě</span><select name="airport"><option value="MIA">Miami International (MIA)</option><option value="FLL">Fort Lauderdale (FLL)</option></select></label>
   <div class="actions"><button type="button" class="secondary" id="cancel">Zrušit</button><button class="primary">Uložit cestu</button></div>
 </form></dialog>
 <dialog id="entryDialog" aria-labelledby="entryHeading"><form id="entryForm">

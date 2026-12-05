@@ -1,37 +1,11 @@
 'use strict';
 
-const variants = [
-  {id:'jih',name:'Úsporný jih',start:'2027-04-01',min:14,max:14,arrival:'MIA',departure:'MIA',range:[100500,115000],drive:3,model:0,
-    intro:'Jedna základna u Keys, druhá u Mexického zálivu a poslední v dosahu Miami. Cílem je vyhnout se drahému noclehu na ostrovech a parkování na South Beach.',
-    blocks:[[4,'Homestead / Florida City','Výlet na Key Largo, koupání a nákupy na snídaně.'],[5,'Naples / Fort Myers','Pláže západního pobřeží. Hledejte motel ve vnitrozemí s parkováním v ceně.'],[5,'Little Havana / Hollywood','Sawgrass, Miami Beach a večer na NBA.','MIA']],
-    tip:'Pokud chcete Heat–Wizards 9. dubna při příletu 1. dubna, přesuňte jednu noc od zálivu do Miami. Při původním rozdělení přijedete 10. dubna.'},
-  {id:'klasik',name:'Miami, Orlando a západní pobřeží',start:'2027-04-02',min:14,max:14,arrival:'MIA',departure:'MIA',range:[145000,165000],drive:0,model:1,
-    intro:'Pět nocí u Orlanda dá prostor na basketbal i celodenní návštěvu Kennedy Space Center. Po západním pobřeží se vrátíte přes jih Floridy.',
-    blocks:[[5,'Kissimmee / Orlando','Apartmán s kuchyní, Kia Center, Kennedy Space Center a přírodní prameny. Po příletu do Miami počítejte s delším přejezdem.','MCO'],[4,'Naples / Sarasota','Koupání u Mexického zálivu a odpočinek mezi přejezdy.'],[5,'Miami a okolí','Výlet do Everglades, pláž a podle termínu domácí zápas Heat.','MIA']],
-    tip:'Při pozdním příletu zvažte první noc u MIA a o noc kratší pobyt v Kissimmee.'},
-  {id:'jednosmerna',name:'Z Miami do Orlanda bez návratu',start:'2027-03-31',min:15,max:17,standard:16,arrival:'MIA',departure:'MCO',range:[155000,185000],drive:2,model:1,
-    intro:'Přílet do Miami, návrat z Orlanda. První dny využijete městskou dopravu a vůz převezmete až před cestou na západ.',
-    blocks:[[3,'Miami','South Beach, Brickell a bezplatný trolley.','MIA'],[2,'Homestead / Everglades','Anhinga Trail a Shark Valley s pronajatým autem.'],[4,'Naples / západní pobřeží','Pláže před přejezdem na sever.'],[6,'Kissimmee / Orlando','Orlando Magic, Space Coast a odlet z MCO.','MCO']],
-    extra:[3,2],tip:'Porovnejte jednu víceměstskou letenku s návratem z MIA. Do rozdílu přičtěte cenu vrácení auta na jiném letišti.'},
-  {id:'okruh',name:'Velký třítýdenní okruh',start:'2027-04-01',min:21,max:21,arrival:'MIA',departure:'MIA',range:[195000,220000],drive:1,model:2,
-    intro:'Delší pobyt spojuje ostrovy, mokřady, obě pobřeží a vesmírné centrum. Delší bloky na jednom místě omezí stěhování.',
-    blocks:[[3,'Florida Keys','Key Largo, Marathon a podle ceny nocleh u Key West.'],[2,'Homestead / Everglades','Shark Valley a Anhinga Trail.'],[5,'Západní pobřeží','Naples, Sarasota a pláže u zálivu.'],[6,'Kissimmee / Orlando','Výlet ke Kennedy Space Center a volné dny na prameny nebo Orlando.','MCO'],[5,'Miami Beach','Atlantické pobřeží, městské čtvrti a návrat z MIA.','MIA']],
-    tip:'Při příletu 1. dubna přijedete do Orlanda až 11. dubna. Pro derby v Miami 11. dubna přesuňte miamský blok před Orlando.'},
-  {id:'akce',name:'Basketbal, vesmír a příroda',start:'2027-04-02',min:18,max:21,standard:20,arrival:'MIA',departure:'MIA',range:[185000,240000],drive:4,model:2,
-    intro:'Aktivní cesta se dvěma basketbalovými večery, prohlídkou Kennedy Space Center, večerním airboatem a šnorchlováním na Keys.',
-    blocks:[[5,'Kissimmee / Orlando','Derby Magic–Heat a celodenní výlet do Kennedy Space Center. Alternativní přílet na MCO může zkrátit první přejezd.','MCO'],[5,'Miami / Broward','Derby Heat–Magic, muzeum Frost Science, Wynwood a noční Gator Nights.','MIA'],[2,'Homestead','Kolo v Shark Valley a procházka po Anhinga Trail.'],[3,'Florida Keys','Šnorchlování u Key Largo a den jako rezerva na počasí.'],[3,'Miami Beach','Pláž, volný den a vrácení auta před odletem.','MIA']],
-    extra:[3,4,0],tip:'Při modelovém příletu 2. dubna vycházejí obě derby do správného města. Let na MCO a návrat z MIA porovnejte i v atlantické trase autem.'}
-];
 const drives=[
   ['Klasický jižní a střední okruh','14–16 dní','MIA','MIA','Miami · Everglades · Naples · Sarasota · Orlando · Space Coast · Fort Lauderdale','Tři delší základny v Homesteadu, u zálivu a v Kissimmee. Porovnejte kompakt s malým SUV.'],
   ['Velký okruh přes Key West a sever','21 dní','MIA','MIA','Miami · Key West · Everglades · Tampa · Crystal River · St. Augustine · Orlando · Palm Beach','Na Key West počítejte s jednou až dvěma nocemi. V Kissimmee využijte pět až šest nocí v apartmánu s kuchyní.'],
   ['Jednosměrně z jihu na sever','14–18 dní','MIA','MCO','Miami · Keys · Everglades · západní pobřeží · Orlando','V Miami začněte bez auta. U půjčovny porovnejte celkovou cenu za převzetí u MIA a vrácení na MCO.'],
   ['Jižní úsporný trojúhelník','14 dní','MIA','MIA','Homestead · Key Largo · Naples / Fort Myers · Broward · Miami','Volte krátké výlety z vnitrozemských motelů. Key Largo lze navštívit bez placení noclehu na Keys.'],
   ['Atlantické pobřeží, vesmír a NBA','14–21 dní','MCO','MIA','Orlando · Cocoa Beach / Kennedy Space Center · Palm Beach · Fort Lauderdale · Everglades · Miami','Začněte u Orlanda a vůz vraťte před posledními plážovými dny v Miami. Porovnejte lety s příletem do MCO.']
-];
-const games=[
-  [3,'19:00','MCO','Washington Wizards'],[5,'19:00','MCO','Miami Heat'],[7,'19:00','MCO','Boston Celtics'],
-  [8,'19:00','MIA','Philadelphia 76ers'],[9,'19:00','MCO','Toronto Raptors'],[9,'20:00','MIA','Washington Wizards'],[11,'18:00','MIA','Orlando Magic']
 ];
 const budgetLabels=['Letenky','ESTA, pojištění a eSIM','Pronájem auta','Palivo, mýtné a parkování','Ubytování','Strava','Aktivity a vstupné'];
 const budgets=[
@@ -56,27 +30,39 @@ function remember(){
   try{localStorage.setItem(comparisonKey,JSON.stringify(choice));}
   catch{$('variantStatus').textContent='Prohlížeč nemohl uložit výběr do tohoto zařízení.';}
 }
-function routeDate(offset){
-  const d=new Date($('variantStart').value+'T12:00:00Z');
-  d.setUTCDate(d.getUTCDate()+offset);
-  return d;
-}
-function schedule(){
-  const v=currentVariant();
-  const lengths=v.blocks.map(block=>block[0]);
-  const extra=Number($('variantNights').value)-v.min;
-  for(let i=0;i<extra;i++)lengths[v.extra[i]]++;
-  let offset=0;
-  return v.blocks.map(([,base,idea,area],i)=>{
-    const from=routeDate(offset);
-    offset+=lengths[i];
-    return {from,to:routeDate(offset),base,idea,area,nights:lengths[i]};
+function routeDate(offset){return variantDate(offset,$('variantStart').value);}
+function schedule(){return variantSchedule(currentVariant(),$('variantStart').value,Number($('variantNights').value));}
+function activeVariant(){return variants.find(v=>v.id===plan.main?.id);}
+function mainRouteLabel(v){return 'PRG → '+v.arrival+' / '+v.departure+' → PRG';}
+function variantAmounts(id,model,start,nights){
+  const reference=model<2?14:21;
+  const overrides=plan.variantPrices?.[[id,model,start,nights].join('/')];
+  return budgets[model][1].map((amount,i)=>{
+    const factor=i===5?(nights+1)/(reference+1):[2,3,4].includes(i)?nights/reference:1;
+    return overrides?.[i]??Math.round(amount*factor);
   });
 }
-function flightLink(arrival,departure){
-  const out=iso(routeDate(0)),back=iso(routeDate(Number($('variantNights').value)));
+function mainAmounts(){return variantAmounts(plan.main.id,plan.main.model,plan.start,plan.nights);}
+function mainPriceKey(){return [plan.main.id,plan.main.model,plan.start,plan.nights].join('/');}
+function useMain(v,start,nights,model){
+  if(!activeVariant())plan.originalTrip={start:plan.start,nights:plan.nights,airport:plan.airport,people:plan.people};
+  Object.assign(plan,{main:{id:v.id,model},start,nights,people:3,airport:v.arrival});
+  save();activeStage=-1;render();renderSaved();
+  location.hash='itinerar';
+  $('mainPlanSummary').scrollIntoView();
+}
+function restoreTrip(){
+  Object.assign(plan,plan.originalTrip);
+  delete plan.main;delete plan.originalTrip;
+  save();activeStage=-1;render();renderSaved();
+}
+function mainMatches(){
+  return activeVariant()===currentVariant() && plan.start===$('variantStart').value && plan.nights===Number($('variantNights').value) && plan.main.model===Number($('modelChoice').value);
+}
+function flightLink(arrival,departure,out=$('variantStart').value,nights=Number($('variantNights').value),people=3){
+  const back=iso(variantDate(nights,out));
   const legs=arrival===departure?'PRG-'+arrival+'/'+out+'/'+back:'PRG-'+arrival+'/'+out+'/'+departure+'-PRG/'+back;
-  return 'https://www.kayak.cz/flights/'+legs+'/3adults?sort=bestflight_a&fs=stops=1';
+  return 'https://www.kayak.cz/flights/'+legs+'/'+people+'adults?sort=bestflight_a&fs=stops=1';
 }
 function variantSummary(){
   const v=currentVariant();
@@ -122,11 +108,24 @@ function renderSaved(){
     const header=element('summary','Zvažovaná možnost · '+item.name+' · '+item.start+' · '+nightCount(item.nights));
     const remove=element('button','Odebrat z výběru','secondary');
     remove.onclick=()=>{choice.saved=choice.saved.filter(record=>record.key!==item.key);remember();renderSaved();};
-    box.append(header,element('p',item.summary),remove);list.append(box);
+    const saved=variants.find(v=>v.id===item.key.split('/')[0]);
+    box.append(header,element('p',item.summary));
+    if(saved){
+      const use=element('button','Použít jako hlavní plán','primary');
+      use.onclick=()=>useMain(saved,item.start,item.nights,item.model??saved.model);
+      box.append(use,' ');
+    }
+    box.append(remove);list.append(box);
   }
   const already=(choice.saved||[]).some(item=>item.key===proposalKey());
   $('pinVariant').textContent=already?'Přidáno do itineráře':'Přidat do mého itineráře jako možnost';
   $('pinVariant').disabled=already;
+  const same=mainMatches();
+  const model=Number($('modelChoice').value);
+  const amounts=variantAmounts(currentVariant().id,model,$('variantStart').value,Number($('variantNights').value));
+  $('mainEstimate').textContent='Po zvolení hlavního plánu: '+money(amounts.reduce((sum,n)=>sum+n,0))+' za tři osoby. Rozpočtová hladina: '+budgets[model][0]+'.';
+  $('useVariant').disabled=same;
+  $('useVariant').textContent=same?'Aktuální hlavní plán':'Použít jako hlavní plán';
 }
 function proposalKey(){
   return [currentVariant().id,$('variantStart').value,$('variantNights').value].join('/');
@@ -177,8 +176,9 @@ drives.forEach(([name],i)=>$('driveChoice').add(new Option(name,i)));
 budgets.forEach(([name],i)=>$('modelChoice').add(new Option(name,i)));
 $('variant').value=variants.find(v=>v.id===choice.id)?.id || variants[0].id;
 selectVariant(true);
+$('useVariant').onclick=()=>useMain(currentVariant(),$('variantStart').value,Number($('variantNights').value),Number($('modelChoice').value));
 $('pinVariant').onclick=()=>{
-  const item={key:proposalKey(),name:currentVariant().name,start:$('variantStart').value,nights:Number($('variantNights').value),summary:variantSummary()};
+  const item={key:proposalKey(),name:currentVariant().name,start:$('variantStart').value,nights:Number($('variantNights').value),model:Number($('modelChoice').value),summary:variantSummary()};
   choice.saved=[...(choice.saved||[]),item];saveChoice();renderSaved();
   $('variantStatus').textContent='Přidáno pod nadpis Itinerář po dnech. Výběr se na tomto zařízení uloží i do exportu pro AI.';
 };
@@ -189,7 +189,7 @@ $('variantStart').onchange=()=>{
 };
 $('variantNights').onchange=()=>{preview();saveChoice();};
 $('driveChoice').onchange=()=>{renderDrive();saveChoice();};
-$('modelChoice').onchange=()=>{renderModel();saveChoice();};
+$('modelChoice').onchange=()=>{renderModel();renderSaved();saveChoice();};
 $('copyVariant').onclick=async()=>{
   const text=variantSummary();
   try{await navigator.clipboard.writeText(text);$('variantStatus').textContent='Návrh je zkopírovaný. Můžete jej vložit do rodinného zápisníku.';}
@@ -201,4 +201,5 @@ for(const [id,title] of preparation){
   label.append(check,element('span',title));$('travelChecks').append(label);
 }
 $('travelChecks').append(link('Oficiální žádost ESTA','https://esta.cbp.dhs.gov/'),' · ',link('Poplatek podle CBP','https://www.help.cbp.gov/s/article/Article-1281?language=en_US'));
+render();
 
