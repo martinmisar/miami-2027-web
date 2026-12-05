@@ -7,11 +7,12 @@
   <title>Miami • Plán cesty 2027</title>
   <link rel="stylesheet" href="style.css">
   <script defer src="plan.js"></script>
+  <script defer src="notebook.js"></script>
 </head>
 <body>
 <header class="wrap top">
   <a class="brand" href="#uvod"><span class="sun" aria-hidden="true">☀</span> Cestovní deník</a>
-  <nav aria-label="Hlavní navigace"><a href="#itinerar">Itinerář</a><a href="#lety">Letenky</a><a href="#rozpocet">Rozpočet</a></nav>
+  <nav aria-label="Hlavní navigace"><a href="#itinerar">Itinerář</a><a href="#lety">Letenky</a><a href="#rozpocet">Rozpočet</a><a href="#zapisnik">Zápisník</a></nav>
 </header>
 <main class="wrap" id="uvod">
   <section class="cover" aria-label="Plán cesty do Miami">
@@ -22,6 +23,16 @@
   </section>
   <dl class="facts"><div><dt>Termín na Floridě</dt><dd id="dates"></dd></div><div><dt>Délka pobytu</dt><dd id="length"></dd></div><div><dt>Trasa letu</dt><dd id="route"></dd></div><div><dt>Rozpočet skupiny</dt><dd><a href="#rozpocet" id="totalTop"></a></dd></div></dl>
   <noscript>Pro změny termínu, itineráře a rozpočtu povolte JavaScript.</noscript>
+  <section id="zapisnik" class="section notebook">
+    <div class="sectionhead"><div><p class="eyebrow">SPOLEČNÉ PLÁNOVÁNÍ</p><h2>Cestovní zápisník</h2></div>
+      <button id="newEntry" class="primary" type="button">Přidat zápis</button></div>
+    <p>Zapište nápad, přepište program dne nebo zadejte otázku k dohledání. Koncept zůstane v tomto zařízení, dokud ho nenasdílíte.</p>
+    <div class="notebook-tools"><a id="sharedBook" class="secondary" target="_blank" rel="noopener noreferrer">Společný zápisník na GitHubu</a>
+      <button id="refreshBook" class="secondary" type="button">Načíst sdílené zápisy</button>
+      <button id="brief" class="secondary" type="button">Stáhnout podklady pro AI</button>
+      <button id="disconnectBook" class="secondary" type="button" hidden>Odpojit zápisník</button></div>
+    <p id="bookStatus" class="fine" role="status"></p><div id="entries"></div>
+  </section>
   <section id="itinerar" class="section"><div class="sectionhead"><div><p class="eyebrow">NA MÍSTĚ</p><h2>Itinerář po dnech</h2></div><button class="secondary" id="print" type="button">Vytisknout plán</button></div>
   <div class="planlayout"><aside class="stagebox"><h3>Etapy cesty</h3><div id="stages" aria-label="Výběr etapy"></div></aside><div id="days"></div></div></section>
   <section id="lety" class="section"><p class="eyebrow">PRAHA A JIŽNÍ FLORIDA</p><h2>Porovnání letenek</h2>
@@ -39,5 +50,26 @@
   <label>Počet cestujících<input name="people" type="number" min="1" max="20" required></label>
   <label>Přílet a odlet na Floridě<select name="airport"><option value="MIA">Miami International (MIA)</option><option value="FLL">Fort Lauderdale (FLL)</option></select></label>
   <div class="actions"><button type="button" class="secondary" id="cancel">Zrušit</button><button class="primary">Uložit cestu</button></div>
+</form></dialog>
+<dialog id="entryDialog" aria-labelledby="entryHeading"><form id="entryForm">
+  <h2 id="entryHeading">Zápis do plánu</h2>
+  <label>Druh zápisu<select name="kind"><option value="note">Poznámka</option><option value="task">Úkol pro AI</option><option value="change">Změna programu dne</option></select></label>
+  <label>K čemu patří<select name="day"></select></label>
+  <label id="entryTextLabel">Text zápisu<textarea name="text" rows="5" required maxlength="2500" placeholder="Co chcete naplánovat nebo dohledat?"></textarea></label>
+  <p class="fine" id="entryHelp"></p>
+  <div class="actions"><button type="button" class="secondary" id="closeEntry">Zavřít</button><button class="primary">Uložit koncept</button></div>
+</form></dialog>
+<dialog id="accessDialog" aria-labelledby="accessHeading"><form id="accessForm">
+  <h2 id="accessHeading">Připojit zápisník</h2>
+  <p class="fine" id="accessHelp"></p>
+  <label>Přístupový token GitHubu<input name="token" type="password" autocomplete="off" required></label>
+  <p class="fine">Token se používá pouze v této otevřené kartě. <a id="tokenLink" target="_blank" rel="noopener noreferrer">Vytvořit omezený token na GitHubu</a></p>
+  <div class="actions"><button type="button" id="closeAccess" class="secondary">Zrušit</button><button class="primary">Připojit</button></div>
+</form></dialog>
+<dialog id="longIssue" aria-labelledby="longTitle"><form method="dialog">
+  <h2 id="longTitle">Sdílet dlouhý zápis</h2>
+  <p>Text je pro předvyplněný odkaz příliš dlouhý. Zkopírujte ho celý včetně prvního řádku, vložte jej na GitHubu do popisu a potvrďte vytvoření.</p>
+  <label>Text pro GitHub<textarea id="copyBody" readonly rows="6"></textarea></label>
+  <div class="actions"><button class="secondary">Zavřít</button><a id="longIssueLink" target="_blank" rel="noopener noreferrer" class="linkbtn">Otevřít formulář</a></div>
 </form></dialog>
 </body></html>

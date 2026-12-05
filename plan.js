@@ -95,6 +95,7 @@ function renderDays() {
     if (activeStage !== -1 && activeStage !== stage) return;
     const date = at(i);
     const row = element('details',undefined,'day');
+    row.dataset.day = id;
     row.open = list.childElementCount===0;
     const summary = element('summary');
     const chip = element('span',undefined,'datechip');
@@ -108,13 +109,18 @@ function renderDays() {
     body.append(link('Otevřít v mapě','https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(location)));
     if (stage===1) body.append(' · ',link('Informace národního parku','https://www.nps.gov/ever/planyourvisit/placestogo.htm'));
     if (id==='north'||id==='deco') body.append(' · ',link('Bezplatný trolley','https://www.miamibeachfl.gov/city-hall/transportation/trolley/'));
-    const label = element('label','Můj plán a poznámky');
+    const label = element('label','Moje poznámka v tomto zařízení');
     const note = element('textarea');
     note.placeholder = 'Vlastní program, čas nebo rezervace…';
     note.value = plan.notes[id] || '';
     note.oninput = ()=>{plan.notes[id]=note.value;save();};
-    label.append(note);body.append(label);row.append(summary,body);list.append(row);
+    label.append(note);body.append(label);
+    const write = element('button','Zapsat do společného plánu','secondary day-write');
+    write.type='button';
+    write.onclick=()=>openNotebookEntry(id,note.value);
+    body.append(write);row.append(summary,body);list.append(row);
   });
+  document.dispatchEvent(new Event('itinerary-rendered'));
 }
 const costFields = [
   ['flight','Zpáteční letenka','na osobu'],
