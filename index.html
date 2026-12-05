@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#163e39">
+  <title>Miami • Plán cesty 2027</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="plan.js"></script>
+</head>
+<body>
+<header class="wrap top">
+  <a class="brand" href="#uvod"><span class="sun" aria-hidden="true">☀</span> Cestovní deník</a>
+  <nav aria-label="Hlavní navigace"><a href="#itinerar">Itinerář</a><a href="#lety">Letenky</a><a href="#rozpocet">Rozpočet</a></nav>
+</header>
+<main class="wrap" id="uvod">
+  <section class="cover" aria-label="Plán cesty do Miami">
+    <div class="covertext"><p class="eyebrow"><span class="rule"></span> FLORIDA, USA</p><h1>Miami<span>.</span></h1>
+    <p class="intro">Od pastelových domů na Ocean Drive přes mokřady Everglades až k ostrovům Florida Keys.</p>
+    <button class="primary" id="edit" type="button">Upravit cestu</button></div>
+    <figure><img src="miami-beach.jpg" alt="Barevná plavčická věž na písku v Miami"><figcaption>Miami Beach, Florida</figcaption></figure>
+  </section>
+  <dl class="facts"><div><dt>Termín na Floridě</dt><dd id="dates"></dd></div><div><dt>Délka pobytu</dt><dd id="length"></dd></div><div><dt>Trasa letu</dt><dd id="route"></dd></div><div><dt>Rozpočet skupiny</dt><dd><a href="#rozpocet" id="totalTop"></a></dd></div></dl>
+  <noscript>Pro změny termínu, itineráře a rozpočtu povolte JavaScript.</noscript>
+  <section id="itinerar" class="section"><div class="sectionhead"><div><p class="eyebrow">NA MÍSTĚ</p><h2>Itinerář po dnech</h2></div><button class="secondary" id="print" type="button">Vytisknout plán</button></div>
+  <div class="planlayout"><aside class="stagebox"><h3>Etapy cesty</h3><div id="stages" aria-label="Výběr etapy"></div></aside><div id="days"></div></div></section>
+  <section id="lety" class="section"><p class="eyebrow">PRAHA A JIŽNÍ FLORIDA</p><h2>Porovnání letenek</h2>
+  <p>Na 2.–15. dubna 2027 evidoval srovnávač zpáteční let TAP z Prahy do Miami za <strong>11 934 Kč na osobu</strong> s jedním přestupem v každém směru. Stejnou cenu uváděl i na 21. dubna až 6. května. Před nákupem ověřte dostupnost, cenu zavazadel a návaznost na jedné letence. <a href="https://flycheapclub.com/en/from-prague/destinations/miami/">Přehled tarifů</a> · <a href="https://www.flytap.com/cs_cz/lety-z-praha-do-miami">TAP Air Portugal</a></p>
+  <p id="flightDates" class="flightdate"></p><div id="airports" class="cards"></div>
+  <p class="fine">Odkazy otevřou vyhledávání na zvolený termín. U výsledku ověřte právě jeden přestup v obou směrech. Letiště pro itinerář změníte přes „Upravit cestu“.</p></section>
+  <section id="rozpocet" class="section"><p class="eyebrow">V ČESKÝCH KORUNÁCH</p><h2>Rozpočet cesty</h2>
+  <p>Částky si můžete přepsat podle nabídek včetně daní a poplatků. Ubytování a doprava se dělí mezi cestující.</p>
+  <div class="budgetlayout"><div id="costs"></div><div class="receipt"><p class="eyebrow">ODHAD ZA SKUPINU</p><strong id="budgetTotal"></strong><p id="perPerson"></p><hr><p id="budgetBasis"></p><p class="fine">Do ostatních výdajů zahrňte třeba pojištění, vstupní formality a rezervu.</p></div></div></section>
+</main>
+<footer class="wrap"><span id="saveStatus" role="status">Změny se ukládají do tohoto prohlížeče.</span><a href="https://unsplash.com/photos/BSuxhoFVRPQ">Fotografie · Luise and Nic / Unsplash</a></footer>
+<dialog id="settings"><form id="tripForm"><p class="eyebrow">PLÁN CESTY</p><h2>Upravit cestu</h2>
+  <label>Odlet z Prahy<input name="start" type="date" min="2027-04-01" max="2027-04-30" required></label>
+  <label>Noci na Floridě<input name="nights" type="number" min="13" max="21" step="1" required></label>
+  <label>Počet cestujících<input name="people" type="number" min="1" max="20" required></label>
+  <label>Přílet a odlet na Floridě<select name="airport"><option value="MIA">Miami International (MIA)</option><option value="FLL">Fort Lauderdale (FLL)</option></select></label>
+  <div class="actions"><button type="button" class="secondary" id="cancel">Zrušit</button><button class="primary">Uložit cestu</button></div>
+</form></dialog>
+</body></html>
