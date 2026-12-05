@@ -220,7 +220,7 @@ function render() {
     const card=element('article',undefined,'airport');
     const info=element('p',desc);
     if(code==='FLL') info.append(' ',link('Doprava z FLL','https://www.broward.org/airport/passengers/transportation'));
-    const search='https://www.kayak.cz/flights/PRG-'+code+'/'+plan.start+'/'+iso(at(plan.nights))+'/'+plan.people+'adults?sort=bestflight_a&fs=stops=1';
+    const search=flightLink(code,code,plan.start,plan.nights,plan.people);
     card.append(element('span','PRG / '+code,'meta'),element('h3',name),info,link('Vyhledat lety do '+code,search,'linkbtn'));
     airports.append(card);
   }

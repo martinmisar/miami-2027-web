@@ -62,7 +62,7 @@ function mainMatches(){
 function flightLink(arrival,departure,out=$('variantStart').value,nights=Number($('variantNights').value),people=3){
   const back=iso(variantDate(nights,out));
   const legs=arrival===departure?'PRG-'+arrival+'/'+out+'/'+back:'PRG-'+arrival+'/'+out+'/'+departure+'-PRG/'+back;
-  return 'https://www.kayak.cz/flights/'+legs+'/'+people+'adults?sort=bestflight_a&fs=stops=1';
+  return 'https://www.kayak.com/flights/'+legs+'/'+people+'adults?sort=bestflight_a&fs=stops=1';
 }
 function variantSummary(){
   const v=currentVariant();
