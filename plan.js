@@ -29,6 +29,11 @@ function at(offset) {
   return value;
 }
 const iso = date => date.toISOString().slice(0,10);
+function familyNotebookUrl(day='trip') {
+  const url=new URL('https://miami-2027-rodinny-zapisnik.hopi-1627.chatgpt.site/');
+  url.search=new URLSearchParams({day,start:plan.start,nights:String(plan.nights)}).toString();
+  return url.href;
+}
 const fareKey = () => [plan.start,plan.nights,plan.airport].join('/');
 function observedFare() {
   return plan.airport==='MIA' && ((plan.start==='2027-04-02' && plan.nights===13) || (plan.start==='2027-04-21' && plan.nights===15));
@@ -115,7 +120,9 @@ function renderDays() {
     note.value = plan.notes[id] || '';
     note.oninput = ()=>{plan.notes[id]=note.value;save();};
     label.append(note);body.append(label);
-    const write = element('button','Zapsat do společného plánu','secondary day-write');
+    const familyLink=link('Přidat rodinný zápis k tomuto dni',familyNotebookUrl(id),'linkbtn day-write');
+    body.append(familyLink,' ');
+    const write = element('button','Použít osobní poznámku v konceptu','secondary day-write');
     write.type='button';
     write.onclick=()=>openNotebookEntry(id,note.value);
     body.append(write);row.append(summary,body);list.append(row);
@@ -160,6 +167,7 @@ function renderCosts() {
   renderTotal();
 }
 function render() {
+  $('openFamilyBook').href=familyNotebookUrl();
   const range = shortDate(at(0))+' – '+shortDate(at(plan.nights))+' 2027';
   $('dates').textContent=range;
   $('length').textContent=nightCount(plan.nights);
